@@ -7,8 +7,8 @@ Update this file at the end of each step. Keep it short.
 |---|---|---|
 | 1. Simple version end to end | Hii | Done |
 | 2. Trials and MLflow | Hii | Done |
-| 3. Registry and final API | Hii | In progress: commits, fresh clone test and push left |
-| 4. Docker and Compose | Teammate | To do |
+| 3. Registry and final API | Hii | Done |
+| 4. Docker and Compose | Teammate | Next |
 | 5. GitHub Actions and GHCR | Teammate | To do |
 | 6. Jenkins and webhook | Teammate | To do |
 | 7A. README, slides, demo | Both | To do |
@@ -19,10 +19,10 @@ Update this file at the end of each step. Keep it short.
 - Dataset downloaded in `data/raw/` and checked (facts in DESIGN.md, D1 to D5).
 - Step 1 (branch `projet-modele`): cleaning, training, API and 6 tests. The five "done when" checks pass.
 - Step 2 (branch `projet-mlflow`): 3 MLflow trials plus one autolog run, notebook, `docs/REFLEXION.md`. `CONFIG_CHAMPION` is now `max_depth=20`. The four "done when" checks pass.
-- Step 3 (branch `projet-api`): the 7 `registry/` scripts, `tests/test_ci.py`, README. Checks that need no commit pass: registry with 3 versions and `@champion`, rollback demo, API with both `MODEL_URI` values, 8 tests.
+- Step 3 (branch `projet-api`): the 7 `registry/` scripts, `tests/test_ci.py`, README. Checked: registry with 3 versions and `@champion`, rollback demo, API with both `MODEL_URI` values, 8 tests, and a fresh clone that works with only the README.
 
 ## Next step
-Finish **Step 3**: commits, fresh clone test with only the README, merge into `develop`, push, add the teammate as a collaborator. Then **Step 4** (branch `projet-docker`).
+**Step 4** (branch `projet-docker`, created from `develop`), by the teammate.
 
 ## Results to remember
 - Rows: 28,242 before cleaning, 13,130 after. Train 10,775, test 2,355.
@@ -37,6 +37,7 @@ Finish **Step 3**: commits, fresh clone test with only the README, merge into `d
 - Same forest and same data with a random split: MAE 0.69. Simple rule (last known yield): MAE 1.01.
 
 ## Known issues / open points
+- Before Step 4: Hii checks that the teammate is a collaborator on the GitHub repo.
 - The MLflow runs are local (`mlflow.db`, `mlruns/`, not in Git). On another machine: `python -m training.train_mlflow`.
 - Each run of `deplacer_alias` or `enregistrer_local` adds a version to the registry (about 60 MB on disk for `enregistrer_local`). This is normal.
 - To run the notebook: `pip install jupyter`, then `python -m nbconvert --to notebook --execute --inplace notebooks/crop_yield_model.ipynb`.
