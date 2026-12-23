@@ -1,4 +1,7 @@
 """Code partagé par tous les scripts d'entraînement."""
+import os
+
+import mlflow
 import pandas as pd
 from sklearn.compose import ColumnTransformer
 from sklearn.metrics import mean_absolute_error, r2_score, root_mean_squared_error
@@ -11,9 +14,16 @@ NOMBRES = ["year", "rainfall_mm", "pesticides_tonnes", "avg_temp"]
 FEATURES = CATEGORIES + NOMBRES
 CIBLE = "yield_t_ha"
 PREMIERE_ANNEE_TEST = 2010
+EXPERIENCE = "crop-yield-prediction"
 
 # Réglages de la RandomForest retenue. La CI et Docker entraînent ce modèle.
-CONFIG_CHAMPION = {"max_depth": 10, "random_state": 42}
+CONFIG_CHAMPION = {"max_depth": 20, "random_state": 42}
+
+
+def configurer_mlflow():
+    """Choisit où MLflow enregistre : fichier local, ou serveur si la variable existe."""
+    mlflow.set_tracking_uri(os.getenv("MLFLOW_TRACKING_URI", "sqlite:///mlflow.db"))
+    mlflow.set_experiment(EXPERIENCE)
 
 
 def charger_donnees():

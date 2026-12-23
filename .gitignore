@@ -9,3 +9,6 @@ mlflow.db
 
 # Modèle généré par : python -m ci.entrainer_ci
 api/model/
+
+# Jupyter
+.ipynb_checkpoints/
