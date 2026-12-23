@@ -80,7 +80,7 @@ Additions to the teacher's tree: `training/preparation.py` (shared code, avoids 
 
 **D5. Models.** One scikit-learn `Pipeline`: `ColumnTransformer` (one-hot encoding of `area` and `item` with `handle_unknown="ignore"`, step name `prep`, transformer name `cat`; numbers through `StandardScaler`, transformer name `num`) then the model. Without scaling, Ridge gives absurd results on this data. Trials: (1) Ridge as a simple baseline, (2) RandomForest `max_depth=10`, (3) RandomForest `max_depth=20`, all with `random_state=42` where it exists. Measured in advance (test MAE, R²): Ridge 3.19, 0.70; depth 10: 1.78, 0.89; depth 20: 1.19, 0.93 (model file about 60 MB). Step 2 should find close values. Because preparation is inside the pipeline, the API sends raw values and cannot prepare them differently.
 
-**D6. Shared code.** `training/preparation.py` holds the feature list, `charger_donnees()`, `separer()` (D3), `creer_pipeline(...)`, `evaluer()` and `CONFIG_CHAMPION` (settings of the best trial). CI and Docker scripts use `CONFIG_CHAMPION`, so everything trains the same model. The model must contain only scikit-learn objects, no custom function, so the API can load it without `training/`.
+**D6. Shared code.** `training/preparation.py` holds the feature list, `charger_donnees()`, `separer()` (D3), `creer_pipeline(...)`, `evaluer()`, `runs_tries()` (tracked runs, best MAE first), the registry names and `CONFIG_CHAMPION` (settings of the best trial). CI and Docker scripts use `CONFIG_CHAMPION`, so everything trains the same model. The model must contain only scikit-learn objects, no custom function, so the API can load it without `training/`.
 
 **D7. The served model is the evaluated one:** trained on the train part only, so the metrics we show describe it.
 
@@ -98,7 +98,7 @@ Additions to the teacher's tree: `training/preparation.py` (shared code, avoids 
 | `register_model.py` | Takes the **best run** of the experiment, registers it, puts `champion` on it |
 | `enregistrer_modele.py` | Trains `CONFIG_CHAMPION` and registers it as champion in the **MLflow server** (`http://localhost:5000`, Compose) |
 | `enregistrer_local.py` | Same as above but in the **local** `mlflow.db`, no server needed |
-| `deplacer_alias.py` | Moves `champion` to another version, then back (rollback demo) |
+| `deplacer_alias.py` | Rollback demo. Registers the run `foret-profondeur-10` as a new version, moves `champion` to it, then back to the original version (`try/finally`, so it always comes back). Prints the champion's version and one prediction before, during and after |
 | `load_champion.py` | Loads the model by its **alias** and makes one prediction |
 | `charger_modele.py` | Loads the model of the best **run** and makes one prediction |
 | `exporter_modele.py` | Copies the champion from the registry to `api/model/` |

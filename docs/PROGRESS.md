@@ -7,7 +7,7 @@ Update this file at the end of each step. Keep it short.
 |---|---|---|
 | 1. Simple version end to end | Hii | Done |
 | 2. Trials and MLflow | Hii | Done |
-| 3. Registry and final API | Hii | To do |
+| 3. Registry and final API | Hii | In progress: commits, fresh clone test and push left |
 | 4. Docker and Compose | Teammate | To do |
 | 5. GitHub Actions and GHCR | Teammate | To do |
 | 6. Jenkins and webhook | Teammate | To do |
@@ -19,9 +19,10 @@ Update this file at the end of each step. Keep it short.
 - Dataset downloaded in `data/raw/` and checked (facts in DESIGN.md, D1 to D5).
 - Step 1 (branch `projet-modele`): cleaning, training, API and 6 tests. The five "done when" checks pass.
 - Step 2 (branch `projet-mlflow`): 3 MLflow trials plus one autolog run, notebook, `docs/REFLEXION.md`. `CONFIG_CHAMPION` is now `max_depth=20`. The four "done when" checks pass.
+- Step 3 (branch `projet-api`): the 7 `registry/` scripts, `tests/test_ci.py`, README. Checks that need no commit pass: registry with 3 versions and `@champion`, rollback demo, API with both `MODEL_URI` values, 8 tests.
 
 ## Next step
-**Step 3** (branch `projet-api`, created from `develop` after `projet-mlflow` is merged).
+Finish **Step 3**: commits, fresh clone test with only the README, merge into `develop`, push, add the teammate as a collaborator. Then **Step 4** (branch `projet-docker`).
 
 ## Results to remember
 - Rows: 28,242 before cleaning, 13,130 after. Train 10,775, test 2,355.
@@ -32,16 +33,22 @@ Update this file at the end of each step. Keep it short.
 | RandomForest `max_depth=10` | 1.77 | 2.89 | 0.89 |
 | Ridge | 3.19 | 4.75 | 0.70 |
 
+- Rollback demo (`deplacer_alias`), Tunisia, Sorghum, 2013, real yield 0.51 t/ha: champion (depth 20) 0.47, other version (depth 10) 1.29, champion again 0.47.
 - Same forest and same data with a random split: MAE 0.69. Simple rule (last known yield): MAE 1.01.
 
 ## Known issues / open points
 - The MLflow runs are local (`mlflow.db`, `mlruns/`, not in Git). On another machine: `python -m training.train_mlflow`.
+- Each run of `deplacer_alias` or `enregistrer_local` adds a version to the registry (about 60 MB on disk for `enregistrer_local`). This is normal.
 - To run the notebook: `pip install jupyter`, then `python -m nbconvert --to notebook --execute --inplace notebooks/crop_yield_model.ipynb`.
 - Our best model is slightly behind a very simple rule (repeat the last known yield). Explained in DESIGN.md, Step 2: say it honestly at the oral.
 - `/predict` answers 500 instead of 422 if a number is `Infinity`. `Infinity` is not valid JSON, so we accept this limit.
 
-## Handoff to the teammate (fill at the end of Step 3)
-- What works, and how to check it in 5 minutes:
+## Handoff to the teammate
+- What works: data, training, 3 tracked trials, registry with `@champion`, API, 8 tests.
+- How to check it in 5 minutes, after the README install: `python -m ci.entrainer_ci` (MAE 1.18, R² 0.93), `python -m pytest tests -v` (8 passed), `uvicorn api.app:app --port 8000`, then try `/predict` in http://localhost:8000/docs.
+- The registry is local to each machine. To rebuild it: README, "Comparer les essais" then "Utiliser le registre".
+- For Step 4: `api/model/` must exist before `docker build`. `enregistrer_modele` was tried once on a temporary local MLflow server, not yet in Compose. At startup the API prints `Modèle chargé : <MODEL_URI>`: look for it in the Docker logs.
 - What to install: Git, Python 3.13, Docker Desktop (Step 4), ngrok account (Step 6)
+- What to read: the TP5, TP6 and TP7 PDFs (Hii sends them). Keep them out of Git.
 - First thing to do: clone, follow the README, get the tests green, then start Step 4
 - Commit from your own GitHub account (`git config user.name` and `user.email`)
