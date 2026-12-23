@@ -1,0 +1,45 @@
+"""Code partagé par tous les scripts d'entraînement."""
+import pandas as pd
+from sklearn.compose import ColumnTransformer
+from sklearn.metrics import mean_absolute_error, r2_score, root_mean_squared_error
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
+FICHIER_DONNEES = "data/crop_yield.csv"
+CATEGORIES = ["area", "item"]
+NOMBRES = ["year", "rainfall_mm", "pesticides_tonnes", "avg_temp"]
+FEATURES = CATEGORIES + NOMBRES
+CIBLE = "yield_t_ha"
+PREMIERE_ANNEE_TEST = 2010
+
+# Réglages de la RandomForest retenue. La CI et Docker entraînent ce modèle.
+CONFIG_CHAMPION = {"max_depth": 10, "random_state": 42}
+
+
+def charger_donnees():
+    return pd.read_csv(FICHIER_DONNEES)
+
+
+def separer(donnees):
+    """Sépare par année et non au hasard : le but réel est de prédire le futur."""
+    train = donnees[donnees["year"] < PREMIERE_ANNEE_TEST]
+    test = donnees[donnees["year"] >= PREMIERE_ANNEE_TEST]
+    return train[FEATURES], test[FEATURES], train[CIBLE], test[CIBLE]
+
+
+def creer_pipeline(modele):
+    """Préparation + modèle en un seul objet : l'API envoie des valeurs brutes."""
+    preparation = ColumnTransformer([
+        ("cat", OneHotEncoder(handle_unknown="ignore"), CATEGORIES),
+        ("num", StandardScaler(), NOMBRES),
+    ])
+    return Pipeline([("prep", preparation), ("model", modele)])
+
+
+def evaluer(pipeline, X_test, y_test):
+    predictions = pipeline.predict(X_test)
+    return {
+        "mae": mean_absolute_error(y_test, predictions),
+        "rmse": root_mean_squared_error(y_test, predictions),
+        "r2": r2_score(y_test, predictions),
+    }
