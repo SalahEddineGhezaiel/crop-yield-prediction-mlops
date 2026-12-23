@@ -1,0 +1,11 @@
+# Environnement Python
+venv/
+__pycache__/
+.pytest_cache/
+
+# MLflow (local)
+mlruns/
+mlflow.db
+
+# Modèle généré par : python -m ci.entrainer_ci
+api/model/
