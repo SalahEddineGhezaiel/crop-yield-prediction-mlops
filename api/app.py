@@ -15,6 +15,7 @@ mlflow.set_tracking_uri(os.getenv("MLFLOW_TRACKING_URI", "sqlite:///mlflow.db"))
 
 # Chargé une seule fois, au démarrage : relancer l'API après un changement de modèle.
 modele = mlflow.sklearn.load_model(MODEL_URI)
+print(f"Modèle chargé : {MODEL_URI}", flush=True)  # flush : visible tout de suite dans les logs Docker
 
 # Pays et cultures connus : lus dans le modèle, jamais écrits à la main.
 encodeur = modele.named_steps["prep"].named_transformers_["cat"]

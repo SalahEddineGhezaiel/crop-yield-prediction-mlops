@@ -8,13 +8,17 @@ Données : [Crop Yield Prediction Dataset](https://www.kaggle.com/datasets/patel
 
 ## Installer
 
-Python 3.13, dans PowerShell, depuis la racine du projet :
+Il faut Git et Python 3.13. Dans PowerShell :
 
 ```powershell
+git clone https://github.com/SalahEddineGhezaiel/crop-yield-prediction-mlops.git
+cd crop-yield-prediction-mlops
 python -m venv venv
 .\venv\Scripts\Activate.ps1
 pip install -r requirements.txt -r requirements-dev.txt
 ```
+
+Toutes les commandes suivantes se lancent depuis la racine du projet, avec le venv activé.
 
 ## Préparer les données et entraîner
 
@@ -24,6 +28,35 @@ python -m ci.entrainer_ci       # affiche MAE, RMSE, R² et crée api/model/
 ```
 
 Le modèle apprend sur les années avant 2010 et il est évalué sur 2010 et après.
+Cela suffit pour lancer l'API et les tests. Les deux parties suivantes concernent MLflow.
+
+## Comparer les essais (MLflow)
+
+```powershell
+python -m training.train_mlflow     # 3 essais : Ridge et deux forêts
+python -m training.train_autolog    # un run avec autolog
+python -m training.lire_runs        # tableau des essais, du meilleur au moins bon
+mlflow ui --backend-store-uri sqlite:///mlflow.db    # http://localhost:5000
+```
+
+Les runs restent sur la machine (`mlflow.db` et `mlruns/` ne sont pas dans Git).
+
+## Utiliser le registre
+
+Il faut d'abord les essais ci-dessus. Le modèle s'appelle `crop-yield-model` ; l'alias `champion`
+désigne la version à servir.
+
+```powershell
+python -m registry.register_model       # meilleur run -> registre, alias champion
+python -m registry.load_champion        # une prédiction avec le champion
+python -m registry.charger_modele       # une prédiction avec le modèle du meilleur run
+python -m registry.enregistrer_local    # réentraîne et enregistre une nouvelle version championne
+python -m registry.deplacer_alias       # démo de rollback : autre modèle, puis retour
+python -m registry.exporter_modele      # copie le champion dans api/model/
+```
+
+`python -m registry.enregistrer_modele` fait comme `enregistrer_local`, mais dans un serveur MLflow
+démarré sur http://localhost:5000.
 
 ## Lancer l'API
 
@@ -31,7 +64,16 @@ Le modèle apprend sur les années avant 2010 et il est évalué sur 2010 et apr
 uvicorn api.app:app --port 8000
 ```
 
-Puis ouvrir http://localhost:8000/docs. Relancer l'API après un nouvel entraînement.
+Puis ouvrir http://localhost:8000/docs. L'API charge le modèle au démarrage : la relancer après un
+changement de modèle.
+
+Par défaut, elle lit `api/model/`. Pour lire directement le champion du registre :
+
+```powershell
+$env:MODEL_URI="models:/crop-yield-model@champion"
+uvicorn api.app:app --port 8000
+Remove-Item Env:MODEL_URI    # après l'arrêt de l'API : retour à api/model/
+```
 
 ## Tester
 

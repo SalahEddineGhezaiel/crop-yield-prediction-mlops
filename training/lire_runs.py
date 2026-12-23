@@ -2,17 +2,10 @@
 
 Usage (depuis la racine du projet) : python -m training.lire_runs
 """
-import mlflow
-
-from training.preparation import configurer_mlflow
+from training.preparation import configurer_mlflow, runs_tries
 
 configurer_mlflow()
-
-# Le run autolog n'a que des métriques d'entraînement (pas de "mae") :
-# ce filtre l'écarte, car on ne compare que des scores mesurés sur le test.
-runs = mlflow.search_runs(filter_string="metrics.mae > 0", order_by=["metrics.mae ASC"])
-if runs.empty:
-    raise SystemExit("Aucun run : lancer d'abord python -m training.train_mlflow")
+runs = runs_tries()
 
 colonnes = {
     "tags.mlflow.runName": "essai",
