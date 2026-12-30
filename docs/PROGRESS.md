@@ -9,8 +9,8 @@ Update this file at the end of each step. Keep it short.
 | 2. Trials and MLflow | Hii | Done |
 | 3. Registry and final API | Hii | Done |
 | 4. Docker and Compose | Teammate | Done |
-| 5. GitHub Actions and GHCR | Teammate | Next |
-| 6. Jenkins and webhook | Teammate | To do |
+| 5. GitHub Actions and GHCR | Teammate | Done |
+| 6. Jenkins and webhook | Teammate | Next |
 | 7A. README, slides, demo | Both | To do |
 | 7B. Kubernetes (bonus) | Teammate | Only if 4 to 6 work by 2 Jan |
 
@@ -21,9 +21,10 @@ Update this file at the end of each step. Keep it short.
 - Step 2 (branch `projet-mlflow`): 3 MLflow trials plus one autolog run, notebook, `docs/REFLEXION.md`. `CONFIG_CHAMPION` is now `max_depth=20`. The four "done when" checks pass.
 - Step 3 (branch `projet-api`): the 7 `registry/` scripts, `tests/test_ci.py`, README. Checked: registry with 3 versions and `@champion`, rollback demo, API with both `MODEL_URI` values, 8 tests, and a fresh clone that works with only the README.
 - Step 4 (branch projet-docker): Dockerfile, .dockerignore, Compose (API + MLflow), README. The three "done when" checks pass.
+- Step 5 (branch `projet-cicd`): `.github/workflows/ci.yml`. Tests then image build on each push; the image is published to GHCR from `develop`.
 
 ## Next step
-**Step 5** (branch `projet-cicd`, created from `develop`), by the teammate.
+**Step 6** (branch `projet-jenkins`, created from `develop`), by the teammate.
 
 ## Results to remember
 - Rows: 28,242 before cleaning, 13,130 after. Train 10,775, test 2,355.
@@ -44,6 +45,7 @@ Update this file at the end of each step. Keep it short.
 - To run the notebook: `pip install jupyter`, then `python -m nbconvert --to notebook --execute --inplace notebooks/crop_yield_model.ipynb`.
 - Our best model is slightly behind a very simple rule (repeat the last known yield). Explained in DESIGN.md, Step 2: say it honestly at the oral.
 - `/predict` answers 500 instead of 422 if a number is `Infinity`. `Infinity` is not valid JSON, so we accept this limit.
+- The GHCR image is under the owner's account. If `docker pull` is denied for the teammate, the owner gives access in the package settings.
 
 ## Handoff to the teammate
 - What works: data, training, 3 tracked trials, registry with `@champion`, API, 8 tests.
