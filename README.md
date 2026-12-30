@@ -82,3 +82,26 @@ Le modèle doit exister (`python -m ci.entrainer_ci`), car l'API le charge au d�
 ```powershell
 python -m pytest tests -v
 ```
+
+## Docker
+
+Toutes les commandes se lancent depuis la racine du projet.
+
+### API seule (modèle inclus dans l'image)
+```powershell
+python -m ci.entrainer_ci
+docker build -f docker/Dockerfile -t crop-yield-api:1.0 .
+docker run --rm -p 8000:8000 crop-yield-api:1.0
+```
+
+### API + MLflow avec Compose
+```powershell
+docker compose -f docker/docker-compose.yml up -d --build
+```
+Au premier démarrage seulement, le serveur MLflow est vide et l'API redémarre en boucle.
+Enregistrer le champion une fois :
+```powershell
+python -m registry.enregistrer_modele
+```
+Arrêt : `docker compose -f docker/docker-compose.yml down`
+(ajouter `-v` efface aussi le registre).

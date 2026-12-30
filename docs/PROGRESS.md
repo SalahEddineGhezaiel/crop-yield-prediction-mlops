@@ -8,8 +8,8 @@ Update this file at the end of each step. Keep it short.
 | 1. Simple version end to end | Hii | Done |
 | 2. Trials and MLflow | Hii | Done |
 | 3. Registry and final API | Hii | Done |
-| 4. Docker and Compose | Teammate | Next |
-| 5. GitHub Actions and GHCR | Teammate | To do |
+| 4. Docker and Compose | Teammate | Done |
+| 5. GitHub Actions and GHCR | Teammate | Next |
 | 6. Jenkins and webhook | Teammate | To do |
 | 7A. README, slides, demo | Both | To do |
 | 7B. Kubernetes (bonus) | Teammate | Only if 4 to 6 work by 2 Jan |
@@ -20,9 +20,10 @@ Update this file at the end of each step. Keep it short.
 - Step 1 (branch `projet-modele`): cleaning, training, API and 6 tests. The five "done when" checks pass.
 - Step 2 (branch `projet-mlflow`): 3 MLflow trials plus one autolog run, notebook, `docs/REFLEXION.md`. `CONFIG_CHAMPION` is now `max_depth=20`. The four "done when" checks pass.
 - Step 3 (branch `projet-api`): the 7 `registry/` scripts, `tests/test_ci.py`, README. Checked: registry with 3 versions and `@champion`, rollback demo, API with both `MODEL_URI` values, 8 tests, and a fresh clone that works with only the README.
+- Step 4 (branch projet-docker): Dockerfile, .dockerignore, Compose (API + MLflow), README. The three "done when" checks pass.
 
 ## Next step
-**Step 4** (branch `projet-docker`, created from `develop`), by the teammate.
+**Step 4** (branch `projet-cicd`, created from `develop`), by the teammate.
 
 ## Results to remember
 - Rows: 28,242 before cleaning, 13,130 after. Train 10,775, test 2,355.
