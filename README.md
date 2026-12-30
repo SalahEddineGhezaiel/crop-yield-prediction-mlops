@@ -105,3 +105,22 @@ python -m registry.enregistrer_modele
 ```
 Arrêt : `docker compose -f docker/docker-compose.yml down`
 (ajouter `-v` efface aussi le registre).
+
+
+## CI/CD (GitHub Actions)
+
+Le fichier `.github/workflows/ci.yml` se lance à chaque push sur `develop` ou `projet-*`,
+et à chaque pull request vers `develop`.
+
+1. `tests` : installe les bibliothèques, entraîne le modèle, lance pytest.
+2. `image` : seulement si les tests passent, construit l'image Docker.
+   Sur `develop` uniquement, elle est publiée sur GHCR (étiquettes `latest` et SHA du commit).
+
+Récupérer l'image publiée (dépôt privé : il faut un jeton GitHub classic avec `read:packages`,
+à saisir quand Docker le demande, jamais dans un fichier) :
+
+```powershell
+docker login ghcr.io -u VOTRE_COMPTE   # for example docker login ghcr.io -u abderrahmen-attia
+docker pull ghcr.io/salaheddineghezaiel/crop-yield-api:latest
+docker run --rm -p 8000:8000 ghcr.io/salaheddineghezaiel/crop-yield-api:latest
+```
