@@ -23,7 +23,7 @@ Update this file at the end of each step. Keep it short.
 - Step 4 (branch projet-docker): Dockerfile, .dockerignore, Compose (API + MLflow), README. The three "done when" checks pass.
 
 ## Next step
-**Step 4** (branch `projet-cicd`, created from `develop`), by the teammate.
+**Step 5** (branch `projet-cicd`, created from `develop`), by the teammate.
 
 ## Results to remember
 - Rows: 28,242 before cleaning, 13,130 after. Train 10,775, test 2,355.
