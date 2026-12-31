@@ -124,3 +124,34 @@ docker login ghcr.io -u VOTRE_COMPTE   # for example docker login ghcr.io -u abd
 docker pull ghcr.io/salaheddineghezaiel/crop-yield-api:latest
 docker run --rm -p 8000:8000 ghcr.io/salaheddineghezaiel/crop-yield-api:latest
 ```
+
+
+## CI/CD (Jenkins)
+
+Le `Jenkinsfile` fait le même travail que GitHub Actions, avec un Jenkins qui tourne sur notre poste :
+Installer, Entrainer, Tests (rapport junit), Image Docker, Publier sur GHCR.
+La publication a lieu sur `develop` uniquement, sous le nom
+`ghcr.io/abderrahmen-attia/crop-yield-api:jenkins-<numéro du build>`.
+
+Démarrer Jenkins (Docker Desktop lancé), puis ouvrir http://localhost:8080 :
+
+```powershell
+docker compose -f jenkins/docker-compose.yml up -d --build
+```
+
+À configurer une fois dans Jenkins :
+
+- un identifiant « Username with password » d'ID `github-pat` (jeton GitHub classic, `repo` et `write:packages`),
+  saisi dans Jenkins seulement, jamais dans un fichier ;
+- un job « Multibranch Pipeline » sur ce dépôt : « Discover branches » sur « All branches »,
+  filtre `develop projet-*`.
+
+Déclenchement par push : ouvrir un tunnel, puis le propriétaire du dépôt ajoute le webhook
+`https://VOTRE-DOMAINE.ngrok-free.dev/github-webhook/` (barre oblique finale obligatoire).
+
+```powershell
+ngrok http 8080 --url https://VOTRE-DOMAINE.ngrok-free.dev
+```
+
+Après usage : arrêter ngrok (Ctrl+C), puis `docker compose -f jenkins/docker-compose.yml down`
+(sans `-v`, qui effacerait la configuration de Jenkins).
