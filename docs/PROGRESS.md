@@ -10,8 +10,8 @@ Update this file at the end of each step. Keep it short.
 | 3. Registry and final API | Hii | Done |
 | 4. Docker and Compose | Teammate | Done |
 | 5. GitHub Actions and GHCR | Teammate | Done |
-| 6. Jenkins and webhook | Teammate | Next |
-| 7A. README, slides, demo | Both | To do |
+| 6. Jenkins and webhook | Teammate | Done |
+| 7A. README, slides, demo | Both | Next |
 | 7B. Kubernetes (bonus) | Teammate | Only if 4 to 6 work by 2 Jan |
 
 ## Done
@@ -22,6 +22,7 @@ Update this file at the end of each step. Keep it short.
 - Step 3 (branch `projet-api`): the 7 `registry/` scripts, `tests/test_ci.py`, README. Checked: registry with 3 versions and `@champion`, rollback demo, API with both `MODEL_URI` values, 8 tests, and a fresh clone that works with only the README.
 - Step 4 (branch projet-docker): Dockerfile, .dockerignore, Compose (API + MLflow), README. The three "done when" checks pass.
 - Step 5 (branch `projet-cicd`): `.github/workflows/ci.yml`. Tests then image build on each push; the image is published to GHCR from `develop`.
+- Step 6 (branch `projet-jenkins`): `Jenkinsfile` and `jenkins/`, multibranch job, webhook through ngrok. A push starts a green build on `projet-jenkins`. Publishing from `develop` is still to be checked after the merge.
 
 ## Next step
 **Step 6** (branch `projet-jenkins`, created from `develop`), by the teammate.
@@ -46,6 +47,8 @@ Update this file at the end of each step. Keep it short.
 - Our best model is slightly behind a very simple rule (repeat the last known yield). Explained in DESIGN.md, Step 2: say it honestly at the oral.
 - `/predict` answers 500 instead of 422 if a number is `Infinity`. `Infinity` is not valid JSON, so we accept this limit.
 - The GHCR image is under the owner's account. If `docker pull` is denied for the teammate, the owner gives access in the package settings.
+- Jenkins and ngrok run on the teammate's PC: the webhook only works while both are running.
+- The Jenkins image is published under `abderrahmen-attia` (private package). The GitHub Actions image stays under the owner's account.
 
 ## Handoff to the teammate
 - What works: data, training, 3 tracked trials, registry with `@champion`, API, 8 tests.
