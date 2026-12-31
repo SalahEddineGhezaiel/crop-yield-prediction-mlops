@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: crop-yield-config
+  namespace: crop-yield
+data:
+  # Chaque entrée devient une variable d'environnement dans les Pods.
+  # api/model = le modèle copié dans l'image Docker.
+  MODEL_URI: "api/model"

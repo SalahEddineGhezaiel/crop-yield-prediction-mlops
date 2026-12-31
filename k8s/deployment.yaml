@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: crop-yield-api
+  namespace: crop-yield
+spec:
+  replicas: 2                  # nombre de Pods voulus
+  selector:
+    matchLabels:
+      app: crop-yield-api      # le Deployment gère les Pods qui ont cette étiquette
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1              # au plus 1 Pod en plus pendant la mise à jour
+      maxUnavailable: 0        # jamais moins de 2 Pods prêts
+  template:                    # modèle des Pods
+    metadata:
+      labels:
+        app: crop-yield-api
+    spec:
+      containers:
+        - name: api
+          image: crop-yield-api:1.0
+          imagePullPolicy: IfNotPresent   # utiliser l'image chargée dans Minikube
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: crop-yield-config
+          readinessProbe:      # le Pod peut-il recevoir des requêtes ?
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            timeoutSeconds: 3
+          livenessProbe:       # le conteneur est-il encore en vie ? sinon redémarrage
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 60
+            periodSeconds: 10
+            timeoutSeconds: 3
+          lifecycle:
+            preStop:           # avant l'arrêt : attendre que le Service n'envoie plus de requêtes
+              exec:
+                command: ["sleep", "5"]
+          resources:
+            requests:          # réservé pour le conteneur
+              cpu: 100m
+              memory: 512Mi
+            limits:            # maximum autorisé
+              cpu: "1"
+              memory: 1Gi
