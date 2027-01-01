@@ -155,3 +155,32 @@ ngrok http 8080 --url https://VOTRE-DOMAINE.ngrok-free.dev
 
 Après usage : arrêter ngrok (Ctrl+C), puis `docker compose -f jenkins/docker-compose.yml down`
 (sans `-v`, qui effacerait la configuration de Jenkins).
+
+## Kubernetes (bonus)
+
+Les manifestes sont dans `k8s/` : un ConfigMap (`MODEL_URI=api/model`), un Deployment
+(2 répliques, sondes sur `/health`, mise à jour progressive) et un Service NodePort.
+Il faut Docker Desktop, kubectl et Minikube.
+
+```powershell
+python -m ci.entrainer_ci
+docker build -f docker/Dockerfile -t crop-yield-api:1.0 .
+minikube start --driver=docker --cpus=2 --memory=3072
+minikube image load crop-yield-api:1.0
+kubectl create namespace crop-yield
+kubectl config set-context --current --namespace=crop-yield
+kubectl apply -f k8s/
+kubectl rollout status deployment/crop-yield-api
+minikube service crop-yield-api -n crop-yield --url   # laisser ce terminal ouvert
+```
+
+L'adresse affichée donne accès à `/health`, `/predict` et `/docs`.
+
+Mise à jour sans coupure : créer l'image 2.0 (`docker tag crop-yield-api:1.0 crop-yield-api:2.0`),
+la charger (`minikube image load crop-yield-api:2.0`), écrire `2.0` dans `k8s/deployment.yaml`,
+puis `kubectl apply -f k8s/deployment.yaml`.
+
+Retour arrière : `kubectl rollout undo deployment/crop-yield-api`, puis remettre l'ancienne version
+dans `k8s/deployment.yaml`.
+
+Arrêt : `minikube stop`.

@@ -12,8 +12,8 @@ Update this file at the end of each step. Keep it short.
 | 4. Docker and Compose        | Teammate | Done   |
 | 5. GitHub Actions and GHCR   | Teammate | Done   |
 | 6. Jenkins and webhook       | Teammate | Done   |
-| 7A. README, slides, demo     | Both     | To do  |
-| 7B. Kubernetes (bonus)       | Teammate | Next   |
+| 7A. README, slides, demo     | Both     | Next   |
+| 7B. Kubernetes (bonus)       | Teammate | Done   |
 
 ## Done
 
@@ -25,10 +25,11 @@ Update this file at the end of each step. Keep it short.
 - Step 4 (branch projet-docker): Dockerfile, .dockerignore, Compose (API + MLflow), README. The three "done when" checks pass.
 - Step 5 (branch `projet-cicd`): `.github/workflows/ci.yml`. Tests then image build on each push; the image is published to GHCR from `develop`.
 - Step 6 (branch `projet-jenkins`): `Jenkinsfile` and `jenkins/`, multibranch job, webhook through ngrok. A push starts a green build on `projet-jenkins`. Publishing from `develop` is still to be checked after the merge.
+- Step 7B (branch `projet-kubernetes`): `k8s/` (ConfigMap, Deployment, Service), namespace `crop-yield`, README. Checked: 2/2 pods, `/health` and `/predict` through the Service; update 1.0 to 2.0 with 447 requests, all 200; `rollout undo` back to 1.0. To be reviewed before the merge.
 
 ## Next step
 
-**Step 7B** (branch projet-kubernetes, bonus), by the teammate. Then **Step 7A** (branch projet-final), by both.
+**Step 7A** README, slides, demo, by both.
 
 ## Results to remember
 
@@ -54,6 +55,7 @@ Update this file at the end of each step. Keep it short.
 - The GHCR image is under the owner's account. If `docker pull` is denied for the teammate, the owner gives access in the package settings.
 - Jenkins and ngrok run on the teammate's PC: the webhook only works while both are running.
 - The Jenkins image is published under `abderrahmen-attia` (private package). The GitHub Actions image stays under the owner's account.
+- Kubernetes runs on a local one-node Minikube; images are loaded by hand and deployment is not part of CI/CD. Image 2.0 is the same image as 1.0 with another tag.
 
 ## Handoff to the teammate
 
