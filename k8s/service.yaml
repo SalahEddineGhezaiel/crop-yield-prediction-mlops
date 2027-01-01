@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: crop-yield-api
+  namespace: crop-yield
+spec:
+  type: NodePort
+  selector:
+    app: crop-yield-api        # envoie les requêtes aux Pods prêts qui ont cette étiquette
+  ports:
+    - port: 8000               # port du Service
+      targetPort: 8000         # port du conteneur
+      nodePort: 30080          # port ouvert sur le nœud
