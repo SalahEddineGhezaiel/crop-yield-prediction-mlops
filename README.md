@@ -6,6 +6,69 @@ culture, de l'année, de la pluie, des pesticides et de la température.
 Données : [Crop Yield Prediction Dataset](https://www.kaggle.com/datasets/patelris/crop-yield-prediction-dataset)
 (Kaggle, sources FAO et Banque mondiale), fichier `data/raw/yield_df.csv`.
 
+## Chaîne complète
+
+```mermaid
+flowchart TD
+    subgraph poste["Sur notre poste"]
+        direction TB
+        brut["data/raw/yield_df.csv"] -->|generate_data.py| propre["data/crop_yield.csv"]
+        propre -->|3 essais| runs["Runs MLflow"]
+        runs -->|meilleur essai| registre["Registre MLflow<br/>crop-yield-model @champion"]
+        registre -->|exporter_modele| modele["api/model/"]
+        modele --> api["API FastAPI<br/>/health et /predict"]
+        api --> image["Image Docker"]
+        registre -->|chargé au démarrage| compose["Docker Compose<br/>API + MLflow"]
+        image -->|chargée à la main| k8s["Kubernetes (bonus)<br/>2 Pods sur Minikube"]
+    end
+
+    push["git push"] --> actions["GitHub Actions<br/>entraînement, tests, image"]
+    push -->|webhook| jenkins["Jenkins<br/>entraînement, tests, image"]
+    actions -->|develop seulement| ghcr1["GHCR salaheddineghezaiel<br/>latest et SHA du commit"]
+    jenkins -->|develop seulement| ghcr2["GHCR abderrahmen-attia<br/>jenkins-numéro du build"]
+```
+
+GitHub Actions et Jenkins font le même travail, chacun de son côté : ils réentraînent le modèle retenu
+(`python -m ci.entrainer_ci`), car `api/model/` n'est pas dans Git. Le déploiement sur Kubernetes se fait
+à la main.
+
+## Résultats
+
+Scores sur le test (2010 et après), un run MLflow par essai :
+
+| Essai | MAE (t/ha) | RMSE (t/ha) | R² |
+|---|---|---|---|
+| **Forêt, `max_depth=20` (retenue)** | **1,18** | **2,32** | **0,93** |
+| Forêt, `max_depth=10` | 1,77 | 2,89 | 0,89 |
+| Ridge | 3,19 | 4,75 | 0,70 |
+
+Limite : répéter simplement le dernier rendement connu du même pays et de la même culture fait un peu
+mieux (MAE 1,01). Explications et choix des métriques : [docs/REFLEXION.md](docs/REFLEXION.md).
+
+## Structure du dépôt
+
+| Dossier | Contenu |
+|---|---|
+| `data/` | données brutes, script de nettoyage et données propres |
+| `notebooks/` | exploration des données et premier modèle |
+| `training/` | essais suivis dans MLflow et code partagé (`preparation.py`) |
+| `registry/` | registre MLflow : enregistrer, charger, exporter, revenir en arrière |
+| `api/` | API FastAPI (`api/model/` est généré, pas dans Git) |
+| `tests/` | tests de l'API et du modèle |
+| `ci/` | entraînement du modèle retenu, utilisé par les deux pipelines |
+| `docker/` | Dockerfile de l'API, Compose API + MLflow |
+| `.github/workflows/` | pipeline GitHub Actions |
+| `jenkins/` | serveur Jenkins dans Docker (le pipeline est dans `Jenkinsfile`, à la racine) |
+| `k8s/` | manifestes Kubernetes (bonus) |
+| `docs/` | conception, avancement et réflexion sur le modèle |
+
+## Qui a fait quoi
+
+| Membre | Parties |
+|---|---|
+| Salah Eddine Ghezaiel | données, modèle, MLflow, registre, API, tests |
+| Abderrahmen Attia | Docker, GitHub Actions, GHCR, Jenkins, Kubernetes |
+
 ## Installer
 
 Il faut Git et Python 3.13. Dans PowerShell :
@@ -120,7 +183,7 @@ Récupérer l'image publiée (dépôt privé : il faut un jeton GitHub classic a
 à saisir quand Docker le demande, jamais dans un fichier) :
 
 ```powershell
-docker login ghcr.io -u VOTRE_COMPTE   # for example docker login ghcr.io -u abderrahmen-attia
+docker login ghcr.io -u VOTRE_COMPTE   # par exemple : docker login ghcr.io -u abderrahmen-attia
 docker pull ghcr.io/salaheddineghezaiel/crop-yield-api:latest
 docker run --rm -p 8000:8000 ghcr.io/salaheddineghezaiel/crop-yield-api:latest
 ```

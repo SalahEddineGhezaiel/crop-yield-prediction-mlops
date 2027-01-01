@@ -12,7 +12,7 @@ Update this file at the end of each step. Keep it short.
 | 4. Docker and Compose        | Teammate | Done   |
 | 5. GitHub Actions and GHCR   | Teammate | Done   |
 | 6. Jenkins and webhook       | Teammate | Done   |
-| 7A. README, slides, demo     | Both     | Next   |
+| 7A. README, slides, demo     | Both     | README and slides done, demo left |
 | 7B. Kubernetes (bonus)       | Teammate | Done   |
 
 ## Done
@@ -24,12 +24,13 @@ Update this file at the end of each step. Keep it short.
 - Step 3 (branch `projet-api`): the 7 `registry/` scripts, `tests/test_ci.py`, README. Checked: registry with 3 versions and `@champion`, rollback demo, API with both `MODEL_URI` values, 8 tests, and a fresh clone that works with only the README.
 - Step 4 (branch projet-docker): Dockerfile, .dockerignore, Compose (API + MLflow), README. The three "done when" checks pass.
 - Step 5 (branch `projet-cicd`): `.github/workflows/ci.yml`. Tests then image build on each push; the image is published to GHCR from `develop`.
-- Step 6 (branch `projet-jenkins`): `Jenkinsfile` and `jenkins/`, multibranch job, webhook through ngrok. A push starts a green build on `projet-jenkins`. Publishing from `develop` is still to be checked after the merge.
-- Step 7B (branch `projet-kubernetes`): `k8s/` (ConfigMap, Deployment, Service), namespace `crop-yield`, README. Checked: 2/2 pods, `/health` and `/predict` through the Service; update 1.0 to 2.0 with 447 requests, all 200; `rollout undo` back to 1.0. To be reviewed before the merge.
+- Step 6 (branch `projet-jenkins`): `Jenkinsfile` and `jenkins/`, multibranch job, webhook through ngrok. A push starts a green build on `projet-jenkins`. On `develop`, the `jenkins-<n>` image is published: the teammate confirmed it in his GitHub Packages.
+- Step 7B (branch `projet-kubernetes`): `k8s/` (ConfigMap, Deployment, Service), namespace `crop-yield`, README. Checked: 2/2 pods, `/health` and `/predict` through the Service; update 1.0 to 2.0 with 447 requests, all 200; `rollout undo` back to 1.0.
+- Step 7A (branch `projet-final`): README (chain diagram, results, repo structure, who did what), R1 to R14 and B1 checked, whole Git history searched for secrets. Slides done, kept out of the repo.
 
 ## Next step
 
-**Step 7A** README, slides, demo, by both.
+**Step 7A**, by hand: rehearse the demo twice with a timer (5 minutes max), and give the teacher access to the private repo.
 
 ## Results to remember
 
@@ -46,7 +47,6 @@ Update this file at the end of each step. Keep it short.
 
 ## Known issues / open points
 
-- Before Step 4: Hii checks that the teammate is a collaborator on the GitHub repo.
 - The MLflow runs are local (`mlflow.db`, `mlruns/`, not in Git). On another machine: `python -m training.train_mlflow`.
 - Each run of `deplacer_alias` or `enregistrer_local` adds a version to the registry (about 60 MB on disk for `enregistrer_local`). This is normal.
 - To run the notebook: `pip install jupyter`, then `python -m nbconvert --to notebook --execute --inplace notebooks/crop_yield_model.ipynb`.
